@@ -1,0 +1,72 @@
+---
+import type { Gift } from '../lib/types';
+
+interface Props {
+  gift: Gift;
+  index: number;
+}
+
+const { gift, index } = Astro.props;
+const link = (gift.links ?? []).filter(Boolean)[0] ?? '';
+const delay = `${Math.min(index, 10) * 55}ms`;
+
+let linkText = '';
+let host = '';
+let favicon = '';
+
+if (link) {
+  linkText = link.replace(/^https?:\/\//i, '').replace(/^www\./i, '');
+
+  try {
+    host = new URL(link).hostname.replace(/^www\./i, '');
+    favicon = `https://www.google.com/s2/favicons?sz=128&domain=${encodeURIComponent(host)}`;
+  } catch {
+    host = linkText;
+  }
+}
+---
+
+<a
+  class:list={['gift-card', !link && 'gift-card--nolink', 'reveal']}
+  href={link || undefined}
+  target={link ? '_blank' : undefined}
+  rel={link ? 'noopener noreferrer' : undefined}
+  aria-label={link ? `Abrir ${gift.name}${host ? ` en ${host}` : ''}` : undefined}
+  style={`--d:${delay}`}
+>
+  <span class="gift-card__content">
+    <h4 class="gift-card__title">{gift.name}</h4>
+    {gift.note && <span class="gift-card__note">{gift.note}</span>}
+    <span
+      class:list={['gift-card__link', !link && 'gift-card__link--empty']}
+      title={linkText || undefined}
+    >
+      {link ? linkText : 'Sin link'}
+    </span>
+  </span>
+
+  <span class="gift-card__icon" aria-hidden="true">
+    {link ? (
+      <>
+        <span class="gift-card__icon-star">✦</span>
+        <span class="gift-card__favicon" style={`--favicon:url('${favicon}')`}></span>
+      </>
+    ) : (
+      <svg
+        class="gift-card__placeholder"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M20 12v9H4v-9" />
+        <path d="M2 7h20v5H2z" />
+        <path d="M12 21V7" />
+        <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7Z" />
+        <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7Z" />
+      </svg>
+    )}
+  </span>
+</a>

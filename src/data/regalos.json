@@ -1,0 +1,64 @@
+{
+  "title": "Mi lista de Navidad",
+  "owner": "Tu nombre",
+  "year": 2026,
+  "categories": [
+    {
+      "name": "Libros",
+      "gifts": [
+        {
+          "name": "Memorias del subsuelo",
+          "note": "Fiódor Dostoyevski"
+        },
+        {
+          "name": "La muerte de Iván Ilich",
+          "note": "Lev Tolstói"
+        },
+        {
+          "name": "Un mundo feliz",
+          "note": "Aldous Huxley"
+        },
+        {
+          "name": "Palabras radiantes",
+          "note": "Brandon Sanderson"
+        }
+      ]
+    },
+    {
+      "name": "Tecnología",
+      "gifts": [
+        {
+          "name": "Teclado mecánico"
+        },
+        {
+          "name": "Micrófono y tarjeta de sonido",
+          "links": [
+            "https://meli.la/2aQ4u8f"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Música",
+      "gifts": [
+        {
+          "name": "Ukelele"
+        },
+        {
+          "name": "Kalimba"
+        }
+      ]
+    },
+    {
+      "name": "Cocina",
+      "gifts": [
+        {
+          "name": "Licuadora de mano",
+          "links": [
+            "https://www.tottus.com.pe/tottus-pe/articulo/136314356/batidora-de-inmersion-wurden-whb-600ss-600w-4-accesorios/136314357"
+          ]
+        }
+      ]
+    }
+  ]
+}

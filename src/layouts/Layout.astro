@@ -1,0 +1,82 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Mi lista de Navidad',
+  description = 'Una lista de regalos hecha con cariño para esta Navidad.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#092a20" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Karla:ital,wght@0,300..800;1,300..800&family=Mea+Culpa&display=swap"
+      rel="stylesheet"
+    />
+    <noscript>
+      <style>
+        .reveal {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <slot />
+    <div class="toast" role="status" aria-live="polite" data-toast></div>
+
+    <script>
+      const toast = document.querySelector('[data-toast]');
+      let toastTimer;
+
+      function showToast(message) {
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2600);
+      }
+
+      document.querySelectorAll('[data-share]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const payload = {
+            title: document.title,
+            text: 'Mi lista de regalos de Navidad',
+            url: window.location.href,
+          };
+
+          try {
+            if (navigator.share) {
+              await navigator.share(payload);
+              return;
+            }
+            await navigator.clipboard.writeText(window.location.href);
+            showToast('Enlace copiado ✦');
+          } catch (error) {
+            if (error && error.name === 'AbortError') return;
+            showToast('Copia el enlace de la barra del navegador');
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

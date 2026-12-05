@@ -1,0 +1,233 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Snow from '../components/Snow.astro';
+import PineSprig from '../components/PineSprig.astro';
+import GiftCard from '../components/GiftCard.astro';
+import data from '../data/regalos.json';
+import type { Category, Gift, GiftFile } from '../lib/types';
+
+const raw = data as unknown as GiftFile | Gift[];
+
+const title = !Array.isArray(raw) && raw.title ? raw.title : 'Mi lista de Navidad';
+const owner = !Array.isArray(raw) && raw.owner ? raw.owner : '';
+const year = !Array.isArray(raw) && typeof raw.year === 'number' ? raw.year : new Date().getFullYear();
+
+let categories: Category[] = [];
+
+if (!Array.isArray(raw) && Array.isArray(raw.categories) && raw.categories.length > 0) {
+  categories = raw.categories
+    .map((category) => ({
+      name: category.name,
+      gifts: (category.gifts ?? []).filter((gift) => gift && gift.name),
+    }))
+    .filter((category) => category.name && category.gifts.length > 0);
+} else {
+  const flat = Array.isArray(raw) ? raw : raw.gifts ?? [];
+  const grouped = new Map<string, Gift[]>();
+
+  for (const gift of flat) {
+    if (!gift || !gift.name) continue;
+    const key = gift.tag || 'Otros';
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key)!.push(gift);
+  }
+
+  categories = Array.from(grouped, ([name, gifts]) => ({ name, gifts }));
+}
+
+const gifts = categories.flatMap((category) => category.gifts);
+const categoryOffset = (index: number) =>
+  categories.slice(0, index).reduce((total, category) => total + category.gifts.length, 0);
+---
+
+<Layout
+  title={title}
+  description="Una lista de regalos hecha con cariño para esta Navidad. Elige un deseo y hazlo realidad."
+>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Volver al inicio">
+      <span class="brand__mark" aria-hidden="true">✦</span>
+      <span class="brand__text">Noel<em>·</em>lista</span>
+    </a>
+    <nav class="site-nav" aria-label="Navegación principal">
+      <a class="site-nav__link" href="#regalos">Los regalos</a>
+      <span class="site-nav__year" aria-hidden="true">{year}</span>
+      <button class="nav-share" type="button" data-share>Compartir</button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <Snow />
+      <div class="hero__frame" aria-hidden="true"></div>
+
+      <div class="hero__sprig hero__sprig--left" aria-hidden="true">
+        <PineSprig />
+      </div>
+      <div class="hero__sprig hero__sprig--right" aria-hidden="true">
+        <PineSprig />
+      </div>
+
+      <div class="hero__content">
+        <p class="hero__eyebrow">
+          <span class="hero__eyebrow-line"></span>
+          <span>Lista de regalos · Edición {year}</span>
+          <span class="hero__eyebrow-line"></span>
+        </p>
+
+        <h1 class="hero__title" id="hero-title">
+          <span class="hero__title-top">Mi lista</span>
+          <span class="hero__title-script">de Navidad</span>
+        </h1>
+
+        <p class="hero__lede">
+          Un puñado de deseos para esta Navidad. Elige uno, toca su enlace y deja que la magia haga
+          el resto.
+        </p>
+
+        <div class="hero__actions">
+          <a class="btn btn--gold" href="#regalos">
+            Ver los regalos
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m13 6 6 6-6 6" />
+            </svg>
+          </a>
+          <button class="btn btn--ghost" type="button" data-share>
+            Compartir lista
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7" />
+              <path d="M16 6l-4-4-4 4" />
+              <path d="M12 2v13" />
+            </svg>
+          </button>
+        </div>
+
+        <p class="hero__meta">
+          <span>25 · Diciembre</span>
+          <i aria-hidden="true"></i>
+          <span>{gifts.length} regalos</span>
+          <i aria-hidden="true"></i>
+          <span>{categories.length} categorías</span>
+        </p>
+      </div>
+
+      <div class="seal" aria-hidden="true">
+        <svg class="seal__svg" viewBox="0 0 200 200">
+          <defs>
+            <path
+              id="sealText"
+              d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"
+            />
+          </defs>
+          <circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.5" />
+          <circle cx="100" cy="100" r="62" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.32" />
+          <g class="seal__spin">
+            <text class="seal__text">
+              <textPath href="#sealText" textLength="460" lengthAdjust="spacing">
+                FELIZ NAVIDAD · CON AMOR · {year} ·
+              </textPath>
+            </text>
+          </g>
+          <path
+            class="seal__star"
+            d="M100 66 C 101.3 88.7 111.3 98.7 134 100 C 111.3 101.3 101.3 111.3 100 134 C 98.7 111.3 88.7 101.3 66 100 C 88.7 98.7 98.7 88.7 100 66 Z"
+          />
+        </svg>
+      </div>
+
+      <div class="hero__wave" aria-hidden="true">
+        <svg viewBox="0 0 1440 90" preserveAspectRatio="none">
+          <path
+            d="M0,52 C120,20 240,84 360,58 C480,32 600,10 720,40 C840,70 960,84 1080,58 C1200,32 1320,18 1440,48 L1440,90 L0,90 Z"
+            fill="var(--paper)"
+          />
+          <path
+            d="M0,52 C120,20 240,84 360,58 C480,32 600,10 720,40 C840,70 960,84 1080,58 C1200,32 1320,18 1440,48"
+            fill="none"
+            stroke="var(--gold)"
+            stroke-width="1.4"
+            opacity="0.45"
+          />
+        </svg>
+      </div>
+    </section>
+
+    <section class="gifts" id="regalos" aria-labelledby="gifts-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-head__kicker">
+            <span aria-hidden="true">✦</span>
+            Los regalos
+            <span aria-hidden="true">✦</span>
+          </p>
+          <h2 class="section-head__title" id="gifts-title">
+            Elige con <em>cariño</em>
+          </h2>
+          <p class="section-head__sub">
+            Una idea por regalo. Los que tienen enlace abren su tienda; los demás quedan como
+            inspiración para elegir juntos.
+          </p>
+        </div>
+
+        <div class="categories">
+          {categories.map((category, categoryIndex) => (
+            <section class="category" aria-labelledby={`categoria-${categoryIndex}`}>
+              <div class="category__head reveal">
+                <span class="category__star" aria-hidden="true">✦</span>
+                <h3 class="category__title" id={`categoria-${categoryIndex}`}>{category.name}</h3>
+                <span class="category__count">
+                  {category.gifts.length} {category.gifts.length === 1 ? 'regalo' : 'regalos'}
+                </span>
+                <span class="category__rule" aria-hidden="true"></span>
+              </div>
+              <div class="category__grid">
+                {category.gifts.map((gift, giftIndex) => (
+                  <GiftCard gift={gift} index={categoryOffset(categoryIndex) + giftIndex} />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+
+        {categories.length === 0 && (
+          <p class="empty-state">Todavía no hay regalos en la lista.</p>
+        )}
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="site-footer__stars" aria-hidden="true">✦ ✦ ✦</div>
+      <p class="site-footer__script">Feliz Navidad</p>
+      <p class="site-footer__note">
+        {owner ? `Hecha con cariño para ${owner}` : 'Hecha con cariño'} · {year}
+      </p>
+      <a class="site-footer__top" href="#top">Volver arriba ↑</a>
+    </div>
+  </footer>
+
+  <script>
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* Reveal on scroll */
+    const reveals = Array.from(document.querySelectorAll('.reveal'));
+    if (!reduceMotion && 'IntersectionObserver' in window) {
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-in');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+      );
+      reveals.forEach((element) => revealObserver.observe(element));
+    } else {
+      reveals.forEach((element) => element.classList.add('is-in'));
+    }
+  </script>
+</Layout>

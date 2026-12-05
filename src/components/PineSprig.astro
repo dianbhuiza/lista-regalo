@@ -1,0 +1,83 @@
+---
+interface Props {
+  class?: string;
+  flip?: boolean;
+  id?: string;
+}
+
+const { class: className, flip = false } = Astro.props;
+
+const COUNT = 30;
+const needles = [];
+
+for (let i = 0; i < COUNT; i += 1) {
+  const t = i / (COUNT - 1);
+  const y = 268 - t * 236;
+  const x = 60 + Math.sin(t * Math.PI) * 7;
+  const length = 30 * (0.42 + (1 - t) * 0.58);
+  const rise = 0.5 + t * 0.2;
+  const width = 2.4 - t * 1.15;
+
+  needles.push({
+    x1: x,
+    y1: y,
+    x2: x - length,
+    y2: y - length * rise + 7,
+    width,
+    opacity: 0.5 + (1 - t) * 0.35,
+  });
+  needles.push({
+    x1: x,
+    y1: y,
+    x2: x + length,
+    y2: y - length * rise + 7,
+    width,
+    opacity: 0.5 + (1 - t) * 0.35,
+  });
+}
+
+const berries = [
+  { cx: 44, cy: 232, r: 4.6 },
+  { cx: 78, cy: 208, r: 3.8 },
+  { cx: 37, cy: 184, r: 3.2 },
+];
+---
+
+<svg
+  class:list={['sprig', className]}
+  viewBox="0 0 120 290"
+  fill="none"
+  aria-hidden="true"
+  focusable="false"
+>
+  <g transform={flip ? 'translate(120,0) scale(-1,1)' : undefined}>
+    <path
+      d="M60 274 C 50 220, 70 150, 60 26"
+      stroke="currentColor"
+      stroke-width="2.4"
+      stroke-linecap="round"
+      opacity="0.9"
+    />
+    <g stroke="currentColor" stroke-linecap="round">
+      {needles.map((needle) => (
+        <line
+          x1={needle.x1}
+          y1={needle.y1}
+          x2={needle.x2}
+          y2={needle.y2}
+          stroke-width={needle.width}
+          opacity={needle.opacity}
+        />
+      ))}
+    </g>
+    <g fill="var(--sprig-berry, #a4243b)">
+      {berries.map((berry) => (
+        <circle cx={berry.cx} cy={berry.cy} r={berry.r} />
+      ))}
+    </g>
+    <path
+      d="M60 4 l2.9 8.1 8.6 .4 -6.8 5.3 2.4 8.2 -7.1 -5 -7.1 5 2.4 -8.2 -6.8 -5.3 8.6 -.4 z"
+      fill="var(--sprig-star, #e6d29a)"
+    />
+  </g>
+</svg>
