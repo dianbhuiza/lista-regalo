@@ -35,6 +35,9 @@
           "links": [
             "https://meli.la/2aQ4u8f"
           ]
+        },
+        {
+          "name": "Audifonos Bluetooth"
         }
       ]
     },
@@ -56,6 +59,29 @@
           "name": "Licuadora de mano",
           "links": [
             "https://www.tottus.com.pe/tottus-pe/articulo/136314356/batidora-de-inmersion-wurden-whb-600ss-600w-4-accesorios/136314357"
+          ]
+        },
+        {
+          "name": "Juego de Ollas",
+          "links": [
+            "https://www.sodimac.com.pe/sodimac-pe/articulo/113525027/Set-de-Ollas-Acero-Inoxidable-7-Piezas/113525028"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hogar",
+      "gifts": [
+        {
+          "name": "Set Sabanas de Algodon",
+          "links": [
+            "https://www.sodimac.com.pe/sodimac-pe/articulo/148547102/SET-DE-SABANAS-DE-ALGODON/148547124"
+          ]
+        },
+        {
+          "name": "Estante para baño",
+          "links": [
+            "https://www.sodimac.com.pe/sodimac-pe/articulo/151424084/set-x-5-juego-de-estantes-de-almacenamiento-para-bano/151424085"
           ]
         }
       ]
